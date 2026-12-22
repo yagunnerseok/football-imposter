@@ -13,6 +13,8 @@ begin
  select count(*) into v_total from public.room_players where room_id=v_room_id;
  select count(*) into v_words from public.game_word_turns where round_id=v_round_id;
  if v_words < v_total*2 then raise exception '두 바퀴 단어 발표가 끝난 뒤 투표할 수 있습니다.'; end if;
+ select count(*) into v_votes from public.game_round_votes where round_id=v_round_id;
+ if v_votes=v_total then raise exception '투표가 이미 마감됐습니다.'; end if;
  insert into public.game_round_votes(round_id,voter_id,target_id) values(v_round_id,v_pid,v_target) on conflict(round_id,voter_id) do update set target_id=excluded.target_id;
  select count(*) into v_votes from public.game_round_votes where round_id=v_round_id;
  select rp.id,rp.nickname into v_imp,v_imp_nick from public.game_round_players grp join public.room_players rp on rp.id=grp.room_player_id where grp.round_id=v_round_id and grp.is_impostor=true;
