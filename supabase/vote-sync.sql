@@ -26,7 +26,7 @@ begin
 end; $$;
 create or replace function public.get_round_vote_state(p_code text,p_player_token text)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_total int; v_votes int; v_imp uuid; v_imp_votes int; v_has_voted boolean; v_winner text; v_name text;
+declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_total int; v_votes int; v_imp uuid; v_imp_votes int; v_has_voted boolean; v_winner text; v_name text; v_imp_nick text;
 begin
  select id into v_room_id from public.rooms where code=upper(trim(p_code));
  select id into v_pid from public.room_players where room_id=v_room_id and player_token_hash=md5(p_player_token);
@@ -36,27 +36,28 @@ begin
  select count(*) into v_total from public.room_players where room_id=v_room_id;
  select count(*) into v_votes from public.game_round_votes where round_id=v_round.id;
  select exists(select 1 from public.game_round_votes where round_id=v_round.id and voter_id=v_pid) into v_has_voted;
- select room_player_id into v_imp from public.game_round_players where round_id=v_round.id and is_impostor=true;
+ select grp.room_player_id,rp.nickname into v_imp,v_imp_nick from public.game_round_players grp join public.room_players rp on rp.id=grp.room_player_id where grp.round_id=v_round.id and grp.is_impostor=true;
  select count(*) into v_imp_votes from public.game_round_votes where round_id=v_round.id and target_id=v_imp;
  v_winner:=v_round.final_winner;
  if v_winner is null and v_round.status='finished' then v_winner:='impostor'; end if;
  if v_winner is not null then select p.name into v_name from public.players p where p.id=v_round.secret_player_id; end if;
- return jsonb_build_object('votes_cast',v_votes,'votes_needed',v_total,'has_voted',v_has_voted,'vote_complete',v_votes=v_total,'impostor_caught',v_imp_votes > v_total/2,'finished',v_winner is not null,'winner',v_winner,'secret_player',v_name);
+ return jsonb_build_object('votes_cast',v_votes,'votes_needed',v_total,'has_voted',v_has_voted,'vote_complete',v_votes=v_total,'impostor_caught',v_imp_votes > v_total/2,'finished',v_winner is not null,'winner',v_winner,'secret_player',v_name,'impostor_nickname',case when v_winner is not null then v_imp_nick else null end);
 end; $$;
 create or replace function public.submit_impostor_guess(p_code text,p_player_token text,p_guess text)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_imp boolean; v_name text; v_correct boolean;
+declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_imp boolean; v_name text; v_correct boolean; v_imp_nick text;
 begin
  select id into v_room_id from public.rooms where code=upper(trim(p_code));
  select id into v_pid from public.room_players where room_id=v_room_id and player_token_hash=md5(p_player_token);
  select * into v_round from public.game_rounds where room_id=v_room_id order by round_number desc limit 1;
  select is_impostor into v_imp from public.game_round_players where round_id=v_round.id and room_player_id=v_pid;
+ select nickname into v_imp_nick from public.room_players where id=v_pid;
  if not coalesce(v_imp,false) then raise exception '임포스터만 최종 추측을 할 수 있습니다.'; end if;
  select name into v_name from public.players where id=v_round.secret_player_id;
  v_correct:=lower(trim(p_guess))=lower(trim(v_name));
  update public.game_rounds set status='finished',final_winner=case when v_correct then 'impostor' else 'players' end where id=v_round.id;
  update public.rooms set status='finished' where id=v_room_id;
- return jsonb_build_object('correct',v_correct,'secret_player',v_name,'winner',case when v_correct then 'impostor' else 'players' end);
+ return jsonb_build_object('correct',v_correct,'secret_player',v_name,'winner',case when v_correct then 'impostor' else 'players' end,'impostor_nickname',v_imp_nick);
 end; $$;
 revoke all on function public.get_round_vote_state(text,text) from public;
 grant execute on function public.get_round_vote_state(text,text) to anon,authenticated;
