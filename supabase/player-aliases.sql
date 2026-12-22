@@ -14,7 +14,7 @@ from (values
  ('Eden Hazard','아자르'),('Eden Hazard','에덴 아자르'),('Eden Hazard','에당 아자르'),('Eden Hazard','에덴 하자드'),
  ('Son Heung-min','손흥민'),('Son Heung-min','흥민'),('Son Heung-min','쏘니'),('Son Heung-min','SONNY'),
  ('Cristiano Ronaldo','호날두'),('Cristiano Ronaldo','크리스티아누 호날두'),('Cristiano Ronaldo','크리스티아누 호나우두'),('Cristiano Ronaldo','날두'),('Cristiano Ronaldo','CR7'),
- ('Lionel Messi','메시'),('Lionel Messi','리오넬 메시'),('Lionel Messi','라 풀가'),('Lionel Messi','라풀가');
+ ('Lionel Messi','메시'),('Lionel Messi','리오넬 메시'),('Lionel Messi','라 풀가'),('Lionel Messi','라풀가'),
  ('Kylian Mbappe','음바페'),('Kylian Mbappe','킬리안 음바페'),('Kylian Mbappé','음바페'),('Kylian Mbappé','킬리안 음바페'),
  ('Neymar','네이마르'),('Neymar','네이'),('Mohamed Salah','살라'),('Mohamed Salah','모하메드 살라'),('Mohamed Salah','이집트 왕'),
  ('Kevin De Bruyne','더브라위너'),('Kevin De Bruyne','케빈 더브라위너'),
