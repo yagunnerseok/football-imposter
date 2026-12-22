@@ -26,7 +26,7 @@ begin
 end; $$;
 create or replace function public.get_round_vote_state(p_code text,p_player_token text)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_total int; v_votes int; v_imp uuid; v_imp_votes int; v_has_voted boolean; v_winner text; v_name text; v_imp_nick text;
+declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_total int; v_votes int; v_imp uuid; v_imp_votes int; v_has_voted boolean; v_winner text; v_name text; v_imp_nick text; v_vote_details jsonb;
 begin
  select id into v_room_id from public.rooms where code=upper(trim(p_code));
  select id into v_pid from public.room_players where room_id=v_room_id and player_token_hash=md5(p_player_token);
@@ -38,14 +38,16 @@ begin
  select exists(select 1 from public.game_round_votes where round_id=v_round.id and voter_id=v_pid) into v_has_voted;
  select grp.room_player_id,rp.nickname into v_imp,v_imp_nick from public.game_round_players grp join public.room_players rp on rp.id=grp.room_player_id where grp.round_id=v_round.id and grp.is_impostor=true;
  select count(*) into v_imp_votes from public.game_round_votes where round_id=v_round.id and target_id=v_imp;
+ select coalesce(jsonb_agg(jsonb_build_object('voter',voter.nickname,'target',target.nickname) order by voter.nickname),'[]'::jsonb) into v_vote_details
+ from public.game_round_votes grv join public.room_players voter on voter.id=grv.voter_id join public.room_players target on target.id=grv.target_id where grv.round_id=v_round.id;
  v_winner:=v_round.final_winner;
  if v_winner is null and v_round.status='finished' then v_winner:='impostor'; end if;
  if v_winner is not null then select p.name into v_name from public.players p where p.id=v_round.secret_player_id; end if;
- return jsonb_build_object('votes_cast',v_votes,'votes_needed',v_total,'has_voted',v_has_voted,'vote_complete',v_votes=v_total,'impostor_caught',v_imp_votes > v_total/2,'finished',v_winner is not null,'winner',v_winner,'secret_player',v_name,'impostor_nickname',case when v_winner is not null then v_imp_nick else null end);
+ return jsonb_build_object('votes_cast',v_votes,'votes_needed',v_total,'has_voted',v_has_voted,'vote_complete',v_votes=v_total,'impostor_caught',v_imp_votes > v_total/2,'finished',v_winner is not null,'winner',v_winner,'secret_player',v_name,'impostor_nickname',case when v_winner is not null then v_imp_nick else null end,'vote_details',case when v_votes=v_total then v_vote_details else '[]'::jsonb end);
 end; $$;
 create or replace function public.submit_impostor_guess(p_code text,p_player_token text,p_guess text)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_imp boolean; v_name text; v_correct boolean; v_imp_nick text;
+declare v_room_id uuid; v_pid uuid; v_round public.game_rounds%rowtype; v_imp boolean; v_name text; v_correct boolean; v_imp_nick text; v_total int; v_votes int; v_imp_votes int;
 begin
  select id into v_room_id from public.rooms where code=upper(trim(p_code));
  select id into v_pid from public.room_players where room_id=v_room_id and player_token_hash=md5(p_player_token);
@@ -53,6 +55,11 @@ begin
  select is_impostor into v_imp from public.game_round_players where round_id=v_round.id and room_player_id=v_pid;
  select nickname into v_imp_nick from public.room_players where id=v_pid;
  if not coalesce(v_imp,false) then raise exception '임포스터만 최종 추측을 할 수 있습니다.'; end if;
+ if v_round.status='finished' then raise exception '이미 게임이 종료됐습니다.'; end if;
+ select count(*) into v_total from public.room_players where room_id=v_room_id;
+ select count(*) into v_votes from public.game_round_votes where round_id=v_round.id;
+ select count(*) into v_imp_votes from public.game_round_votes where round_id=v_round.id and target_id=v_pid;
+ if v_votes<>v_total or v_imp_votes<=v_total/2 then raise exception '모든 참가자의 투표가 끝나고 과반수 지목을 받은 뒤에만 추측할 수 있습니다.'; end if;
  select name into v_name from public.players where id=v_round.secret_player_id;
  v_correct:=lower(trim(p_guess))=lower(trim(v_name));
  update public.game_rounds set status='finished',final_winner=case when v_correct then 'impostor' else 'players' end where id=v_round.id;
