@@ -12,14 +12,14 @@ insert into public.player_aliases(player_id,alias)
 select p.id,a.alias
 from (values
  ('Eden Hazard','아자르'),('Eden Hazard','에덴 아자르'),('Eden Hazard','에당 아자르'),('Eden Hazard','에덴 하자드'),
- ('Son Heung-min','손흥민'),('Son Heung-min','흥민'),
- ('Cristiano Ronaldo','호날두'),('Cristiano Ronaldo','크리스티아누 호날두'),('Cristiano Ronaldo','크리스티아누 호나우두'),
- ('Lionel Messi','메시'),('Lionel Messi','리오넬 메시'),
+ ('Son Heung-min','손흥민'),('Son Heung-min','흥민'),('Son Heung-min','쏘니'),('Son Heung-min','SONNY'),
+ ('Cristiano Ronaldo','호날두'),('Cristiano Ronaldo','크리스티아누 호날두'),('Cristiano Ronaldo','크리스티아누 호나우두'),('Cristiano Ronaldo','날두'),('Cristiano Ronaldo','CR7'),
+ ('Lionel Messi','메시'),('Lionel Messi','리오넬 메시'),('Lionel Messi','라 풀가'),('Lionel Messi','라풀가');
  ('Kylian Mbappe','음바페'),('Kylian Mbappe','킬리안 음바페'),('Kylian Mbappé','음바페'),('Kylian Mbappé','킬리안 음바페'),
- ('Neymar','네이마르'),('Mohamed Salah','살라'),('Mohamed Salah','모하메드 살라'),
+ ('Neymar','네이마르'),('Neymar','네이'),('Mohamed Salah','살라'),('Mohamed Salah','모하메드 살라'),('Mohamed Salah','이집트 왕'),
  ('Kevin De Bruyne','더브라위너'),('Kevin De Bruyne','케빈 더브라위너'),
  ('Harry Kane','케인'),('Harry Kane','해리 케인'),
- ('Erling Haaland','홀란드'),('Erling Haaland','엘링 홀란드'),('Erling Haaland','홀란'),
+ ('Erling Haaland','홀란드'),('Erling Haaland','엘링 홀란드'),('Erling Haaland','홀란'),('Erling Haaland','괴물 공격수'),
  ('Robert Lewandowski','레반도프스키'),('Robert Lewandowski','레반도프스키'),
  ('Virgil van Dijk','반다이크'),('Virgil van Dijk','버질 반다이크'),
  ('Jude Bellingham','벨링엄'),('Jude Bellingham','주드 벨링엄'),
@@ -27,8 +27,8 @@ from (values
  ('Martin Odegaard','외데고르'),('Martin Ødegaard','외데고르'),
  ('Sergio Ramos','세르히오 라모스'),('Sergio Ramos','라모스'),
  ('Zlatan Ibrahimovic','즐라탄'),('Zlatan Ibrahimovic','이브라히모비치'),
- ('Andres Iniesta','이니에스타'),('Xavi','사비'),('Ronaldinho','호나우지뉴'),
- ('David Beckham','베컴'),('Wayne Rooney','루니'),('Thierry Henry','앙리'),('Dennis Bergkamp','베르캄프')
+ ('Andres Iniesta','이니에스타'),('Xavi','사비'),('Ronaldinho','호나우지뉴'),('Ronaldinho','외계인'),
+ ('David Beckham','베컴'),('David Beckham','데이비드 베컴'),('Wayne Rooney','루니'),('Thierry Henry','앙리'),('Thierry Henry','티에리 앙리'),('Dennis Bergkamp','베르캄프'),('Dennis Bergkamp','논 플라잉 더치맨')
 ) as a(player_name,alias)
 join public.players p on lower(p.name)=lower(a.player_name)
 on conflict(player_id,alias) do nothing;
