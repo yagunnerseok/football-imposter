@@ -54,7 +54,7 @@ begin
  if v_count >= v_total*2 then raise exception '두 바퀴 발표가 끝났습니다. 투표해 주세요.'; end if;
  select rp.id into v_expected from public.room_players rp where rp.room_id=v_room_id
  and not exists(select 1 from public.game_word_turns wt where wt.round_id=v_round_id and wt.room_player_id=rp.id and wt.lap=case when v_count < v_total then 1 else 2 end)
- order by rp.created_at, rp.id limit 1;
+ order by rp.id limit 1;
  if v_expected is distinct from v_pid then raise exception '아직 본인 차례가 아닙니다.'; end if;
  v_lap:=case when v_count < v_total then 1 else 2 end;
  v_turn:=v_count+1;
