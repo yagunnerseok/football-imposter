@@ -7,8 +7,8 @@ begin
  if v_room_id is null then raise exception '방을 찾을 수 없습니다.'; end if;
  select id,is_host into v_pid,v_host from public.room_players where room_id=v_room_id and player_token_hash=md5(p_player_token);
  if v_pid is null then raise exception '방 참가 정보가 만료됐습니다. 다시 입장해 주세요.'; end if;
- select coalesce(jsonb_agg(jsonb_build_object('id',id,'nickname',nickname,'is_host',is_host) order by is_host desc,id),'[]'::jsonb) into v_players from public.room_players where room_id=v_room_id;
- return jsonb_build_object('is_host',v_host,'players',v_players);
+ select coalesce(jsonb_agg(jsonb_build_object('id',id,'nickname',nickname,'is_host',is_host) order by id),'[]'::jsonb) into v_players from public.room_players where room_id=v_room_id;
+ return jsonb_build_object('is_host',v_host,'my_player_id',v_pid,'players',v_players);
 end; $$;
 create or replace function public.kick_game_player(p_code text,p_host_token text,p_target_player_id uuid)
 returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
