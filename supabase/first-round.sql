@@ -46,7 +46,7 @@ begin
 
   select count(*) into v_player_count
   from public.room_players where room_id = v_room.id;
-  if v_player_count < 3 then raise exception '게임 시작에는 최소 3명이 필요합니다.'; end if;
+  if v_player_count < 2 then raise exception '게임 시작에는 최소 2명이 필요합니다.'; end if;
 
   select id into v_secret_player_id from public.players order by random() limit 1;
   if v_secret_player_id is null then raise exception '선수 데이터가 없습니다.'; end if;
