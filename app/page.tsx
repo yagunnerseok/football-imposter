@@ -186,14 +186,28 @@ return (
               </>
             ) : (
               <>
-                <p>두 바퀴 발표가 끝났어요. 임포스터를 투표하세요.</p>
-                <select value={voteTarget} onChange={e => setVoteTarget(e.target.value)}>
-                  <option value="">임포스터라고 생각하는 사람</option>
-                  {(room.players || []).map((p, i) => <option key={p.id || i} value={p.nickname}>{p.nickname}</option>)}
-                </select>
-                <p>투표 현황: {voteCount}/{voteTotal || room.players?.length || 0}</p>
-                <button onClick={() => void vote()} disabled={busy || !voteTarget || voteDone}>투표하기</button>
-                {voteDone && !voteComplete && <p>다른 참가자의 투표를 기다리는 중...</p>}
+                <div className="vote-stage">
+                  <div className="vote-heading">
+                    <span className="vote-overline">WHO IS THE IMPOSTER?</span>
+                    <h2>의심되는 플레이어를 선택하세요</h2>
+                    <p>자신을 제외한 참가자 중 한 명에게 투표할 수 있어요.</p>
+                  </div>
+                  <div className="vote-candidates">
+                    {(room.players || []).filter(p => p.id !== room.my_player_id).map((p, i) => (
+                      <button type="button" className={`vote-candidate ${voteTarget === p.nickname ? "selected" : ""}`} key={p.id || i} onClick={() => setVoteTarget(p.nickname)} disabled={voteDone || busy}>
+                        <span className="candidate-avatar">👤</span>
+                        <span className="candidate-name">{p.nickname || "플레이어"}</span>
+                        <span className="candidate-mark">{voteTarget === p.nickname ? "✓" : "+"}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="vote-progress">
+                    <div><span>투표 진행</span><strong>{voteCount}/{voteTotal || room.players?.length || 0}</strong></div>
+                    <div className="vote-progress-track"><span style={{ width: `${Math.min(100, ((voteCount || 0) / (voteTotal || room.players?.length || 1)) * 100)}%` }} /></div>
+                  </div>
+                  <button className="vote-submit" onClick={() => void vote()} disabled={busy || !voteTarget || voteDone}>{voteDone ? "투표 완료" : "이 플레이어에게 투표하기"}</button>
+                </div>
+                {voteDone && !voteComplete && <p className="vote-waiting">✓ 투표가 접수됐어요. 다른 참가자의 선택을 기다리는 중...</p>}
                 {voteComplete && (
                   <div className="player" style={{ marginTop: 12, padding: 14 }}>
                     <h3>🗳️ 투표 결과 공개</h3>
