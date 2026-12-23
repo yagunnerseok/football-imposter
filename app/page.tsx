@@ -143,7 +143,7 @@ return (
               </>
             ) : (
               <>
-                {(card.player?.image_url||commonsPhoto) && <img className="player-photo" src={card.player?.image_url||commonsPhoto} alt={playerDisplayName(card.player.name)} loading="lazy" referrerPolicy="no-referrer" />}
+                {(card.player?.image_url||commonsPhoto) && <img className="player-photo" src={card.player?.image_url||commonsPhoto} alt={playerDisplayName(card.player?.name)} loading="lazy" referrerPolicy="no-referrer" />}
                 <h2>선수: {playerDisplayName(card.player?.name)}</h2>
                 <p>{[
                   card.player?.nationality ? nationalityDisplay(card.player.nationality)[1] : null,
