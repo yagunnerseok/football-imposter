@@ -182,3 +182,64 @@ body::before{
 .impostor-winner .final-overline,.impostor-winner .final-status{color:#ffad98}
 .impostor-winner .final-player-panel{border-color:#ff987a3d}
 @media(max-width:390px){.final-result-card{padding:20px 14px!important}.final-player-photo{height:220px}}
+
+
+/* Cinematic football landing background */
+body:has(.hero)::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:
+    linear-gradient(90deg,rgba(3,8,18,.35),rgba(3,8,18,.72) 38%,rgba(3,8,18,.72) 62%,rgba(3,8,18,.35)),
+    linear-gradient(180deg,rgba(3,8,18,.15),rgba(3,8,18,.45)),
+    url('/football-imposter-bg.webp') center center / cover no-repeat;
+}
+body:has(.hero){
+  background:#050b16;
+}
+body:has(.hero) .shell{
+  width:min(100% - 40px,1120px);
+  max-width:1120px;
+  padding:34px 0 22px;
+}
+body:has(.hero) header{
+  justify-content:center;
+  text-align:left;
+  margin-bottom:18px;
+  filter:drop-shadow(0 3px 18px #000b);
+}
+body:has(.hero) .hero{
+  text-align:center;
+  padding:24px 12px 26px;
+  text-shadow:0 3px 18px #000;
+}
+body:has(.hero) .hero h2{
+  font-size:clamp(28px,4vw,46px);
+}
+body:has(.hero) .hero p{
+  color:#d5dfeb;
+}
+body:has(.hero) .panel{
+  width:min(100%,520px);
+  margin:0 auto;
+  background:rgba(5,13,27,.88);
+  border:1px solid rgba(151,190,232,.28);
+  box-shadow:0 24px 80px #0009,0 0 45px #163e7055;
+  backdrop-filter:blur(8px);
+}
+body:has(.hero) footer{
+  color:#b2c0d2;
+}
+@media(max-width:700px){
+  body:has(.hero)::before{
+    background:
+      linear-gradient(180deg,rgba(3,8,18,.35),rgba(3,8,18,.82) 55%,rgba(3,8,18,.94)),
+      url('/football-imposter-bg.webp') 52% center / cover no-repeat;
+  }
+  body:has(.hero) .shell{
+    width:min(100% - 28px,520px);
+    padding-top:24px;
+  }
+  body:has(.hero) .hero{padding:18px 2px 22px}
+}
