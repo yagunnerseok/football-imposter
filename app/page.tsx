@@ -40,4 +40,165 @@ async function syncVoteState(){if(!token||!code||!card)return;try{const{data,err
 async function sendGuess(){setBusy(true);try{const{data,error}=await (db() as any).rpc("submit_impostor_guess",{p_code:code,p_player_token:token,p_guess:guess});if(error)throw error;setFinalResult({...data,impostor_nickname:data.impostor_nickname||room?.players?.find(p=>p.id===room.my_player_id)?.nickname||"확인 불가"});setMsg(data.winner==="impostor"?"임포스터 승리!":"일반 참가자 승리!");}catch(e){setMsg(e instanceof Error?e.message:"정답 제출에 실패했습니다.");}finally{setBusy(false);}}
 useEffect(()=>{if(!token||!code)return;void refresh();const id=window.setInterval(()=>{void refresh();void syncWords();void syncVoteState();void syncRoundCard();},2000);return()=>window.clearInterval(id);},[token,code,card]);
 useEffect(()=>{if(!token||!code)return;const onPopState=()=>{if(window.confirm("현재 방에서 나갈까요?")){void leaveRoom(false);}else{window.history.pushState({fiRoom:true},"","#room");}};window.history.pushState({fiRoom:true},"","#room");window.addEventListener("popstate",onPopState);return()=>window.removeEventListener("popstate",onPopState);},[token,code]);
-return <main className="shell"><header><div className="ball">⚽</div><div><small>THE BEAUTIFUL GAME, THE BIG BLUFF</small><h1>FOOTBALL <b>IMPOSTER</b></h1></div></header><section className="hero"><span className="tag">● FRIENDS ONLY · PARTY GAME</span><h2>누가 진짜 축잘알이고,<br/><em>누가 임포스터일까?</em></h2><p>선수의 정체를 추리하고, 임포스터를 찾아내세요.</p></section>{!room?<section className="panel"><label>YOUR NICKNAME</label><input value={nick} onChange={e=>setNick(e.target.value)} placeholder="닉네임 입력" maxLength={14}/><button onClick={()=>enter(false)} disabled={busy}>새 게임 만들기</button><div className="or">OR JOIN A ROOM</div><label>INVITE CODE</label><input value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="4자리 초대 코드" maxLength={6}/><button className="alt" onClick={()=>enter(true)} disabled={busy}>친구 방 참가하기</button></section>:<section className={`panel ${card?"game-active":""}`}>{!card&&<><div className="room-top"><small>ROOM CREATED</small><div className="room-actions"><button className="room-code" onClick={()=>navigator.clipboard?.writeText(code)} title="초대 코드 복사">{code} <span>▢</span></button><button className='alt leave-button' onClick={()=>void leaveRoom()} disabled={busy}>방 나가기</button></div></div><p>초대 코드를 친구들에게 공유하고 입장을 기다려 주세요.</p><button style={{marginTop:12}} onClick={()=>void startRound()} disabled={busy}>⚽ 게임 시작하기</button></>}{card&&<div className="player" style={{marginTop:16,padding:18}}><h3>ROUND {card.round_number||1}</h3>{card.is_impostor?<><div style={{fontSize:18,marginBottom:18,display:"flex",alignItems:"center",justifyContent:"center",gap:10,flexWrap:"wrap"}}><span>🌍 공통 힌트</span><b style={{display:"inline-flex",alignItems:"center",gap:8}}><span>{nationalityDisplay(card.public_hint)[0]}</span><span>{nationalityDisplay(card.public_hint)[1]}</span><span style={{opacity:.85}}>/ {nationalityDisplay(card.public_hint)[2]}</span></b></div><h2>🕵️ 당신은 임포스터!</h2><p>선수의 정체를 추리해서 들키지 마세요.</p></>:<><div style={{fontSize:18,marginBottom:18,display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}><span>🌍 공통 힌트</span><b style={{display:"inline-flex",alignItems:"center",gap:8}}><span>{nationalityDisplay(card.public_hint)[0]}</span><span>{nationalityDisplay(card.public_hint)[1]}</span><span style={{opacity:.85}}>/ {nationalityDisplay(card.public_hint)[2]}</span></b></div><h2>선수: {playerDisplayName(card.player?.name)}</h2><p>{[card.player?.nationality?nationalityDisplay(card.player.nationality)[1]:null,card.player?.position,card.player?.current_club].filter(Boolean).join(" · ")}</p></>}</div>}{card&&!finalResult&&<div className="player" style={{marginTop:12,padding:18}}><h3>🗣️ 단어 발표 · 두 바퀴</h3><p>발표 순서: {(room.players||[]).map((p,i)=>`${i+1}. ${p.nickname||"플레이어"}${room.my_player_id===p.id?" (나)":""}`).join(" → ")}</p><p>각자 아래 순서대로 1회씩 발표하고, 같은 순서로 2회차를 진행합니다.</p>{entries.map((x,i)=><div className="player" key={i}>#{i+1} · {x.nickname}: <b>{x.word}</b></div>)}{entries.length<(room.players?.length||2)*2?<><input value={word} onChange={e=>setWord(e.target.value)} maxLength={24} placeholder="단어 하나 입력"/><button onClick={()=>void sendWord()} disabled={busy||!word.trim()}>단어 발표하기 ({entries.length}/{(room.players?.length||2)*2})</button></>:<><p>두 바퀴 발표가 끝났어요. 임포스터를 투표하세요.</p><select value={voteTarget} onChange={e=>setVoteTarget(e.target.value)}><option value="">임포스터라고 생각하는 사람</option>{(room.players||[]).map((p,i)=><option key={p.id||i} value={p.nickname}>{p.nickname}</option>)}</select><p>투표 현황: {voteCount}/{voteTotal||room.players?.length||0}</p><button onClick={()=>void vote()} disabled={busy||!voteTarget||voteDone}>투표하기</button>{voteDone&&!voteComplete&&<p>다른 참가자의 투표를 기다리는 중...</p>}{voteComplete&&<div className="player" style={{marginTop:12,padding:14}}><h3>🗳️ 투표 결과 공개</h3>{voteDetails.map((v,i)=><p key={i}>{v.voter} → <b>{v.target}</b></p>)}</div>}{voteComplete&&impostorCaught&&<p>임포스터가 지목됐어요! 마지막 추측을 기다리는 중...</p>}</>}</div>}{voteComplete&&impostorCaught&&card?.is_impostor&&!finalResult&&<div className="player" style={{padding:18}}><h3>마지막 기회!</h3><p>선수 이름을 맞히면 임포스터 승리입니다.</p><input value={guess} onChange={e=>setGuess(e.target.value)} placeholder="선수 이름 입력"/><button onClick={()=>void sendGuess()} disabled={busy||!guess.trim()}>최종 추측 제출</button></div>}{finalResult&&<div className="player" style={{padding:18}}><h2>{finalResult.winner==="impostor"?"🕵️ 임포스터 승리!":"🏆 일반 참가자 승리!"}</h2><p>임포스터: <b>{finalResult.impostor_nickname||"확인 불가"}</b></p><p>정답 선수: {finalResult.secret_player}</p>{room.is_host?<button onClick={()=>void startRound()} disabled={busy}>⚽ 다음 라운드 시작</button>:<p>방장이 다음 라운드를 시작할 때까지 기다려 주세요.</p>}</div>}<div className="participants-section"><h3>참가자</h3><div className="participant-grid">{(room.players||[]).map((p,i)=><div className="player participant-card" key={p.id||i} style={{border:room.my_player_id===p.id?"2px solid #c5ff36":undefined}}><span>{i+1}. 👤 {p.nickname||"플레이어"} {p.is_host?"👑":""} {room.my_player_id===p.id&&<b style={{color:"#c5ff36",marginLeft:5}}>나</b>}</span>{room.is_host&&!p.is_host&&room.status==="waiting"&&p.id&&<button className="alt" style={{width:"auto",padding:"6px 9px",margin:0}} disabled={busy} onClick={()=>void kickPlayer(p.id!,p.nickname||"플레이어")}>퇴장</button>}</div>)}</div><button className="alt refresh-players" onClick={()=>void refresh()}>참가자 새로고침</button></div>{card&&<div className="room-bottom"><div className="room-top"><small>ROOM CODE</small><div className="room-actions"><button className="room-code" onClick={()=>navigator.clipboard?.writeText(code)} title="초대 코드 복사">{code} <span>▢</span></button><button className="alt leave-button" onClick={()=>void leaveRoom()} disabled={busy}>방 나가기</button></div></div></div></section>}<p className="status">{msg}</p><footer>BUILT FOR FOOTBALL FANS · 2026</footer></main>}
+return (
+  <main className="shell">
+    <header>
+      <div className="ball">⚽</div>
+      <div>
+        <small>THE BEAUTIFUL GAME, THE BIG BLUFF</small>
+        <h1>FOOTBALL <b>IMPOSTER</b></h1>
+      </div>
+    </header>
+
+    <section className="hero">
+      <span className="tag">● FRIENDS ONLY · PARTY GAME</span>
+      <h2>누가 진짜 축잘알이고,<br /><em>누가 임포스터일까?</em></h2>
+      <p>선수의 정체를 추리하고, 임포스터를 찾아내세요.</p>
+    </section>
+
+    {!room ? (
+      <section className="panel">
+        <label>YOUR NICKNAME</label>
+        <input value={nick} onChange={e => setNick(e.target.value)} placeholder="닉네임 입력" maxLength={14} />
+        <button onClick={() => void enter(false)} disabled={busy}>새 게임 만들기</button>
+        <div className="or">OR JOIN A ROOM</div>
+        <label>INVITE CODE</label>
+        <input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="4자리 초대 코드" maxLength={6} />
+        <button className="alt" onClick={() => void enter(true)} disabled={busy}>친구 방 참가하기</button>
+      </section>
+    ) : (
+      <section className={`panel ${card ? "game-active" : ""}`}>
+        {!card && (
+          <>
+            <div className="room-top">
+              <small>ROOM CREATED</small>
+              <div className="room-actions">
+                <button className="room-code" onClick={() => navigator.clipboard?.writeText(code)} title="초대 코드 복사">{code} <span>▢</span></button>
+                <button className="alt leave-button" onClick={() => void leaveRoom()} disabled={busy}>방 나가기</button>
+              </div>
+            </div>
+            <p>초대 코드를 친구들에게 공유하고 입장을 기다려 주세요.</p>
+            <button style={{ marginTop: 12 }} onClick={() => void startRound()} disabled={busy}>⚽ 게임 시작하기</button>
+          </>
+        )}
+
+        {card && (
+          <div className="player" style={{ marginTop: 16, padding: 18 }}>
+            <h3>ROUND {card.round_number || 1}</h3>
+            <div style={{ fontSize: 18, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
+              <span>🌍 공통 힌트</span>
+              <b style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <span>{nationalityDisplay(card.public_hint)[0]}</span>
+                <span>{nationalityDisplay(card.public_hint)[1]}</span>
+                <span style={{ opacity: .85 }}>/ {nationalityDisplay(card.public_hint)[2]}</span>
+              </b>
+            </div>
+            {card.is_impostor ? (
+              <>
+                <h2>🕵️ 당신은 임포스터!</h2>
+                <p>선수의 정체를 추리해서 들키지 마세요.</p>
+              </>
+            ) : (
+              <>
+                <h2>선수: {playerDisplayName(card.player?.name)}</h2>
+                <p>{[
+                  card.player?.nationality ? nationalityDisplay(card.player.nationality)[1] : null,
+                  card.player?.position,
+                  card.player?.current_club
+                ].filter(Boolean).join(" · ")}</p>
+              </>
+            )}
+          </div>
+        )}
+
+        {card && !finalResult && (
+          <div className="player" style={{ marginTop: 12, padding: 18 }}>
+            <h3>🗣️ 단어 발표 · 두 바퀴</h3>
+            <p>발표 순서: {(room.players || []).map((p, i) => `${i + 1}. ${p.nickname || "플레이어"}${room.my_player_id === p.id ? " (나)" : ""}`).join(" → ")}</p>
+            <p>각자 아래 순서대로 1회씩 발표하고, 같은 순서로 2회차를 진행합니다.</p>
+            {entries.map((x, i) => (
+              <div className="player" key={i}>#{i + 1} · {x.nickname}: <b>{x.word}</b></div>
+            ))}
+            {entries.length < (room.players?.length || 2) * 2 ? (
+              <>
+                <input value={word} onChange={e => setWord(e.target.value)} maxLength={24} placeholder="단어 하나 입력" />
+                <button onClick={() => void sendWord()} disabled={busy || !word.trim()}>단어 발표하기 ({entries.length}/{(room.players?.length || 2) * 2})</button>
+              </>
+            ) : (
+              <>
+                <p>두 바퀴 발표가 끝났어요. 임포스터를 투표하세요.</p>
+                <select value={voteTarget} onChange={e => setVoteTarget(e.target.value)}>
+                  <option value="">임포스터라고 생각하는 사람</option>
+                  {(room.players || []).map((p, i) => <option key={p.id || i} value={p.nickname}>{p.nickname}</option>)}
+                </select>
+                <p>투표 현황: {voteCount}/{voteTotal || room.players?.length || 0}</p>
+                <button onClick={() => void vote()} disabled={busy || !voteTarget || voteDone}>투표하기</button>
+                {voteDone && !voteComplete && <p>다른 참가자의 투표를 기다리는 중...</p>}
+                {voteComplete && (
+                  <div className="player" style={{ marginTop: 12, padding: 14 }}>
+                    <h3>🗳️ 투표 결과 공개</h3>
+                    {voteDetails.map((v, i) => <p key={i}>{v.voter} → <b>{v.target}</b></p>)}
+                  </div>
+                )}
+                {voteComplete && impostorCaught && <p>임포스터가 지목됐어요! 마지막 추측을 기다리는 중...</p>}
+              </>
+            )}
+          </div>
+        )}
+
+        {voteComplete && impostorCaught && card?.is_impostor && !finalResult && (
+          <div className="player" style={{ padding: 18 }}>
+            <h3>마지막 기회!</h3>
+            <p>선수 이름을 맞히면 임포스터 승리입니다.</p>
+            <input value={guess} onChange={e => setGuess(e.target.value)} placeholder="선수 이름 입력" />
+            <button onClick={() => void sendGuess()} disabled={busy || !guess.trim()}>최종 추측 제출</button>
+          </div>
+        )}
+
+        {finalResult && (
+          <div className="player" style={{ padding: 18 }}>
+            <h2>{finalResult.winner === "impostor" ? "🕵️ 임포스터 승리!" : "🏆 일반 참가자 승리!"}</h2>
+            <p>임포스터: <b>{finalResult.impostor_nickname || "확인 불가"}</b></p>
+            <p>정답 선수: {finalResult.secret_player}</p>
+            {room.is_host ? (
+              <button onClick={() => void startRound()} disabled={busy}>⚽ 다음 라운드 시작</button>
+            ) : (
+              <p>방장이 다음 라운드를 시작할 때까지 기다려 주세요.</p>
+            )}
+          </div>
+        )}
+
+        <div className="participants-section">
+          <h3>참가자</h3>
+          <div className="participant-grid">
+            {(room.players || []).map((p, i) => (
+              <div className="player participant-card" key={p.id || i} style={{ border: room.my_player_id === p.id ? "2px solid #c5ff36" : undefined }}>
+                <span>{i + 1}. 👤 {p.nickname || "플레이어"} {p.is_host ? "👑" : ""} {room.my_player_id === p.id && <b style={{ color: "#c5ff36", marginLeft: 5 }}>나</b>}</span>
+                {room.is_host && !p.is_host && room.status === "waiting" && p.id && (
+                  <button className="alt" style={{ width: "auto", padding: "6px 9px", margin: 0 }} disabled={busy} onClick={() => void kickPlayer(p.id!, p.nickname || "플레이어")}>퇴장</button>
+                )}
+              </div>
+            ))}
+          </div>
+          <button className="alt refresh-players" onClick={() => void refresh()}>참가자 새로고침</button>
+        </div>
+
+        {card && (
+          <div className="room-bottom">
+            <div className="room-top">
+              <small>ROOM CODE</small>
+              <div className="room-actions">
+                <button className="room-code" onClick={() => navigator.clipboard?.writeText(code)} title="초대 코드 복사">{code} <span>▢</span></button>
+                <button className="alt leave-button" onClick={() => void leaveRoom()} disabled={busy}>방 나가기</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+    )}
+
+    <p className="status">{msg}</p>
+    <footer>BUILT FOR FOOTBALL FANS · 2026</footer>
+  </main>
+);
+}
