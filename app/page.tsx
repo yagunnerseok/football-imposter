@@ -194,7 +194,7 @@ return (
                   </div>
                   <div className="vote-candidates">
                     {(room.players || []).filter(p => p.id !== room.my_player_id).map((p, i) => (
-                      <button type="button" className={`vote-candidate ${voteTarget === p.nickname ? "selected" : ""}`} key={p.id || i} onClick={() => setVoteTarget(p.nickname)} disabled={voteDone || busy}>
+                      <button type="button" className={`vote-candidate ${voteTarget === (p.nickname ?? "") ? "selected" : ""}`} key={p.id || i} onClick={() => setVoteTarget(p.nickname ?? "")} disabled={voteDone || busy || !p.nickname}>
                         <span className="candidate-avatar">👤</span>
                         <span className="candidate-name">{p.nickname || "플레이어"}</span>
                         <span className="candidate-mark">{voteTarget === p.nickname ? "✓" : "+"}</span>
