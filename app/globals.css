@@ -102,3 +102,27 @@ footer{color:#718276}
   .hero h2{font-size:29px;margin-top:21px}
   .panel{padding:20px 18px;border-radius:21px}
 }
+
+
+/* Licensed football legends photo background for the landing lobby.
+   Photo: Fanny Schertzer, Cristiano Ronaldo & Lionel Messi, Wikimedia Commons.
+   CC BY 3.0 / GFDL; source and credit are linked in the page footer. */
+body{position:relative;isolation:isolate;background:#050a09}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    linear-gradient(180deg,rgba(3,8,7,.66) 0%,rgba(3,8,7,.80) 38%,rgba(3,8,7,.92) 100%),
+    linear-gradient(90deg,rgba(3,8,7,.36),rgba(3,8,7,.10) 48%,rgba(3,8,7,.36)),
+    url("https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Cristiano_Ronaldo_%28L%29%2C_Lionel_Messi_%28R%29_%E2%80%93_Portugal_vs._Argentina%2C_9th_February_2011_%281%29.jpg/960px-Cristiano_Ronaldo_%28L%29%2C_Lionel_Messi_%28R%29_%E2%80%93_Portugal_vs._Argentina%2C_9th_February_2011_%281%29.jpg");
+  background-size:cover,cover,cover;
+  background-position:center,center,center 16%;
+  background-repeat:no-repeat;
+  filter:saturate(.55) contrast(1.08);
+  transform:scale(1.015)
+}
+.shell{position:relative;z-index:1}
+.hero{background:linear-gradient(110deg,rgba(5,13,9,.80),rgba(9,24,16,.62) 58%,rgba(12,29,17,.76)),radial-gradient(ellipse at 85% 20%,rgba(194,255,62,.15),transparent 42%)}
+.panel{background:linear-gradient(145deg,rgba(13,24,17,.90),rgba(5,12,9,.93));backdrop-filter:blur(18px)}
+@media(max-width:600px){
+ body::before{background-position:center,center,52% 12%;background-size:cover,cover,auto 100%; }
+}
