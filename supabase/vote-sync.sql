@@ -52,7 +52,12 @@ select p.id,a.alias
 from (values
  ('Ruud Gullit','루드 굴리트'),
  ('Ruud Gullit','굴리트'),
- ('Ruud Gullit','루드굴리트')
+ ('Ruud Gullit','루드굴리트'),
+ ('Roberto Carlos','호베르토 카를로스'),
+ ('Roberto Carlos','호베르투 카를루스'),
+ ('Roberto Carlos','로베르토 카를로스'),
+ ('Roberto Carlos','호베르토카를로스'),
+ ('Roberto Carlos','카를로스')
 ) as a(player_name,alias)
 join public.players p on lower(p.name)=lower(a.player_name)
 on conflict(player_id,alias) do nothing;
