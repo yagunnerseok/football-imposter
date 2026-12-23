@@ -137,10 +137,14 @@ insert into public.player_aliases (player_id, alias)
 select player_id, alias from extra_aliases
 on conflict (player_id, alias) do nothing;
 
--- Review the extra aliases added; rerunning this script is safe.
-select p.name, p.nationality, string_agg(pa.alias, ' | ' order by pa.alias) as aliases
+-- Verification: list all Korean aliases now registered for players.
+-- The CTE above is scoped only to its INSERT statement, so verify from the table.
+select
+  p.name,
+  p.nationality,
+  string_agg(pa.alias, ' | ' order by pa.alias) as korean_aliases
 from public.players p
 join public.player_aliases pa on pa.player_id = p.id
-where pa.alias in (select alias from extra_aliases)
+where pa.alias ~ '[가-힣]'
 group by p.id, p.name, p.nationality
 order by p.name;
