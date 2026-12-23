@@ -126,13 +126,20 @@ select keep_id, alias_name
 from _player_merge_map
 on conflict (player_id, alias) do nothing;
 
--- FIFA 21 had an 11-player Final XI; Messi was not selected and there was no
--- separate 12th-player winner for this edition. Cristiano Ronaldo is already in XI.
-delete from public.player_category_members
+-- FIFA 21 official selection: Messi is in the Final XI; Cristiano Ronaldo is
+-- the 12th player. Correct the two existing, reversed assignments.
+update public.player_category_members
+set selection_type = 'xi'
 where category_key = 'toty_fifa21'
-  and selection_type = '12th'
   and player_id = (
     select id from public.players where name = 'Lionel Messi' and nationality = 'Argentina'
+  );
+
+update public.player_category_members
+set selection_type = '12th'
+where category_key = 'toty_fifa21'
+  and player_id = (
+    select id from public.players where name = 'Cristiano Ronaldo' and nationality = 'Portugal'
   );
 
 -- Add two confirmed omissions from the official 2002 men's Ballon d'Or top 10:
@@ -167,7 +174,7 @@ on conflict (player_id, alias) do nothing;
 
 commit;
 
--- Post-checks: expected 168 players after merging duplicates and adding two missing 2002 top-10 players; FIFA 21 should have 11 XI and zero 12th.
+-- Post-checks: expected 168 players after merging duplicates and adding two missing 2002 top-10 players; FIFA 21 should have 11 XI and one 12th.
 select
   (select count(*) from public.players) as total_players_after_merge,
   (select count(*) from public.player_category_members where category_key = 'toty_fifa21' and selection_type = 'xi') as fifa21_xi_count,
