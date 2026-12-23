@@ -83,12 +83,18 @@ return (
               <div className="player" style={{ marginTop: 14, padding: 14, textAlign: "left" }}>
                 <h3>🎮 선수 카테고리 선택</h3>
                 <p>아무것도 선택하지 않으면 전체 선수에서 출제됩니다. 여러 개를 선택할 수도 있어요.</p>
-                {PLAYER_CATEGORIES.map(([key,label]) => (
-                  <label key={key} style={{ display: "flex", alignItems: "center", gap: 9, margin: "9px 0" }}>
-                    <input type="checkbox" checked={selectedCategories.includes(key)} onChange={e => setSelectedCategories(current => e.target.checked ? [...current,key] : current.filter(x => x!==key))} />
-                    {label}
+                <div className="category-options">
+                  <label className="category-option category-all">
+                    <input type="radio" name="player-category-mode" checked={selectedCategories.length === 0} onChange={() => setSelectedCategories([])} />
+                    <span>전체 선수</span>
                   </label>
-                ))}
+                  {PLAYER_CATEGORIES.map(([key,label]) => (
+                    <label className="category-option" key={key}>
+                      <input type="checkbox" checked={selectedCategories.includes(key)} onChange={e => setSelectedCategories(current => e.target.checked ? [...current,key] : current.filter(x => x!==key))} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
             )}
             <button style={{ marginTop: 12 }} onClick={() => void startRound()} disabled={busy}>⚽ 게임 시작하기</button>
