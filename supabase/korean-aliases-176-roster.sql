@@ -107,7 +107,7 @@ with alias_map(names, aliases) as (
   (array['Michael Owen'], array['마이클 오언','오언']),
   (array['Miroslav Klose'], array['미로슬라프 클로제','클로제']),
   (array['Mohamed Salah'], array['모하메드 살라','살라','이집트 왕']),
-  (array["N'Golo Kante","N'Golo Kanté"], array['은골로 캉테','캉테']),
+  (array['N''Golo Kante','N''Golo Kanté'], array['은골로 캉테','캉테']),
   (array['Nemanja Vidic'], array['네마냐 비디치','비디치']),
   (array['Neymar'], array['네이마르','네이']),
   (array['Nuno Mendes'], array['누누 멘데스']),
