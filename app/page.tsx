@@ -30,6 +30,7 @@ useEffect(()=>{const t=sessionStorage.getItem("fi-token"),c=sessionStorage.getIt
 useEffect(()=>{
  const playerName=finalResult?.secret_player?.trim()||card?.player?.name?.trim();
  if(!playerName||(card?.is_impostor&&!finalResult)||(card?.player?.image_url&&!finalResult?.secret_player_image_url)){setCommonsPhoto("");return;}
+ const searchName=playerName;
  let cancelled=false;
  setCommonsPhoto("");
  async function findCommonsPhoto(){
@@ -39,7 +40,7 @@ useEffect(()=>{
    if(!response.ok)return;
    const data=await response.json();
    const pages=Object.values(data?.query?.pages||{}) as any[];
-   const normalized=playerName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+   const normalized=searchName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
    const match=pages.find((page:any)=>{
     const title=String(page.title||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     return title.includes(normalized)&&page.imageinfo?.[0]?.thumburl&&page.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value;
