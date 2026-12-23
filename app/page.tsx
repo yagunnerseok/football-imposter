@@ -25,8 +25,32 @@ function playerDisplayName(value?:string):string{
  };
  return map[raw]||raw||"선수 정보 없음";
 }
-export default function Home(){const[nick,setNick]=useState("");const[code,setCode]=useState("");const[room,setRoom]=useState<Room|null>(null);const[token,setToken]=useState("");const[card,setCard]=useState<Card|null>(null);const[word,setWord]=useState("");const[entries,setEntries]=useState<{nickname:string;word:string;lap:number}[]>([]);const[voteTarget,setVoteTarget]=useState("");const[voteDone,setVoteDone]=useState(false);const[impostorCaught,setImpostorCaught]=useState(false);const[guess,setGuess]=useState("");const[finalResult,setFinalResult]=useState<{correct?:boolean;secret_player:string;secret_player_image_url?:string;winner:string;impostor_nickname?:string}|null>(null);const[voteCount,setVoteCount]=useState(0);const[voteTotal,setVoteTotal]=useState(0);const[voteComplete,setVoteComplete]=useState(false);const[voteDetails,setVoteDetails]=useState<{voter:string;target:string}[]>([]);const[busy,setBusy]=useState(false);const[selectedCategories,setSelectedCategories]=useState<string[]>([]);const[msg,setMsg]=useState("친구들과 축구선수 추리 게임을 시작해 보세요.");
+export default function Home(){const[nick,setNick]=useState("");const[code,setCode]=useState("");const[room,setRoom]=useState<Room|null>(null);const[token,setToken]=useState("");const[card,setCard]=useState<Card|null>(null);const[word,setWord]=useState("");const[entries,setEntries]=useState<{nickname:string;word:string;lap:number}[]>([]);const[voteTarget,setVoteTarget]=useState("");const[voteDone,setVoteDone]=useState(false);const[impostorCaught,setImpostorCaught]=useState(false);const[guess,setGuess]=useState("");const[finalResult,setFinalResult]=useState<{correct?:boolean;secret_player:string;secret_player_image_url?:string;winner:string;impostor_nickname?:string}|null>(null);const[voteCount,setVoteCount]=useState(0);const[voteTotal,setVoteTotal]=useState(0);const[voteComplete,setVoteComplete]=useState(false);const[voteDetails,setVoteDetails]=useState<{voter:string;target:string}[]>([]);const[busy,setBusy]=useState(false);const[selectedCategories,setSelectedCategories]=useState<string[]>([]);const[msg,setMsg]=useState("친구들과 축구선수 추리 게임을 시작해 보세요.");const[commonsPhoto,setCommonsPhoto]=useState("");
 useEffect(()=>{const t=sessionStorage.getItem("fi-token"),c=sessionStorage.getItem("fi-room");if(t&&c){setToken(t);setCode(c);}},[]);
+useEffect(()=>{
+ const playerName=card?.player?.name?.trim();
+ if(!playerName||card?.is_impostor||card?.player?.image_url){setCommonsPhoto("");return;}
+ let cancelled=false;
+ setCommonsPhoto("");
+ async function findCommonsPhoto(){
+  try{
+   const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:'filetype:bitmap "'+playerName+'" footballer',gsrnamespace:"6",gsrlimit:"8",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"800",format:"json",origin:"*"});
+   const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString());
+   if(!response.ok)return;
+   const data=await response.json();
+   const pages=Object.values(data?.query?.pages||{}) as any[];
+   const normalized=playerName.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+   const match=pages.find((page:any)=>{
+    const title=String(page.title||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+    return title.includes(normalized)&&page.imageinfo?.[0]?.thumburl&&page.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value;
+   });
+   if(!cancelled&&match)setCommonsPhoto(match.imageinfo[0].thumburl);
+  }catch(e){if(!cancelled)setCommonsPhoto("");}
+ }
+ findCommonsPhoto();
+ return ()=>{cancelled=true;};
+},[card?.player?.name,card?.player?.image_url,card?.is_impostor]);
+
 async function leaveRoom(ask=true){if(ask&&!window.confirm("현재 방에서 나갈까요?"))return;setBusy(true);let serverError="";try{const{error}=await (db() as any).rpc("leave_game_room",{p_code:code,p_player_token:token});if(error)serverError=error.message||"서버에서 참가자 정보를 정리하지 못했습니다.";}catch(e){serverError=(e as any)?.message||"서버 연결 오류";}finally{sessionStorage.removeItem("fi-token");sessionStorage.removeItem("fi-room");setRoom(null);setToken("");setCard(null);setEntries([]);setVoteDone(false);setFinalResult(null);setCode("");setWord("");setGuess("");setVoteTarget("");setMsg("");setBusy(false);window.alert(serverError?"초기 화면으로 돌아갑니다.\n참고: 방 서버 정리 중 오류가 발생했습니다. "+serverError:"방에서 나왔습니다.");}}
 async function enter(join:boolean){if(!nick.trim()){setMsg("닉네임을 입력해 주세요.");return;}setBusy(true);try{const{data,error}=await (db() as any).rpc(join?"join_game_room":"create_game_room",join?{p_code:code.trim().toUpperCase(),p_nickname:nick.trim()}:{p_nickname:nick.trim(),p_max_players:10,p_impostor_count:1});if(error)throw error;const d=(Array.isArray(data)?data[0]:data) as Room;const c=d.code||d.room_code||code.trim().toUpperCase();const t=d.player_token||d.token||"";if(!c||!t)throw new Error("방 응답값을 확인할 수 없습니다.");setRoom(d);setCode(c);setToken(t);sessionStorage.setItem("fi-token",t);sessionStorage.setItem("fi-room",c);setMsg("방에 입장했어요! 초대 코드를 친구들에게 공유하세요.");}catch(e){setMsg(e instanceof Error?e.message:"오류가 발생했습니다.");}finally{setBusy(false);}}
 async function refresh(){if(!token||!code)return;try{const{data,error}=await (db() as any).rpc("get_game_room",{p_code:code,p_player_token:token});if(error)throw error;const updated=(Array.isArray(data)?data[0]:data) as Room;const{data:adminData,error:adminError}=await (db() as any).rpc("get_room_admin_state",{p_code:code,p_player_token:token});if(adminError){setMsg("방장 권한 확인 오류: "+adminError.message);}else if(adminData){updated.is_host=!!adminData.is_host;updated.my_player_id=adminData.my_player_id;updated.players=adminData.players||updated.players;}setRoom(updated);if(updated.status==="playing"&&!card){await getCard();}}catch(e){const detail=(e as any)?.message||(e as any)?.details||(e as any)?.hint||"방 정보를 불러오지 못했습니다.";if(/방 참가 정보가 만료|참가자 인증|참가자 정보를 찾을 수 없|이미 방에서 나갔거나 퇴장|방에 참가|참가자가 존재하지|유효하지 않은 참가자|invalid player token|invalid.*token/i.test(detail)){sessionStorage.removeItem("fi-token");sessionStorage.removeItem("fi-room");setRoom(null);setToken("");setCard(null);setEntries([]);setVoteDone(false);setFinalResult(null);setCode("");setWord("");setGuess("");setVoteTarget("");setMsg("");window.alert("방장에 의해 퇴장되었습니다.");}else{setMsg(detail);}}}
@@ -119,7 +143,7 @@ return (
               </>
             ) : (
               <>
-                {card.player?.image_url && <img className="player-photo" src={card.player.image_url} alt={playerDisplayName(card.player.name)} loading="lazy" referrerPolicy="no-referrer" />}
+                {(card.player?.image_url||commonsPhoto) && <img className="player-photo" src={card.player?.image_url||commonsPhoto} alt={playerDisplayName(card.player.name)} loading="lazy" referrerPolicy="no-referrer" />}
                 <h2>선수: {playerDisplayName(card.player?.name)}</h2>
                 <p>{[
                   card.player?.nationality ? nationalityDisplay(card.player.nationality)[1] : null,
