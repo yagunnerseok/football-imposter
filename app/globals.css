@@ -126,3 +126,28 @@ body::before{
 @media(max-width:600px){
  body::before{background-position:center,center,52% 12%;background-size:cover,cover,auto 100%; }
 }
+
+
+/* Premium secret role cards */
+.identity-card{position:relative;isolation:isolate;overflow:hidden;margin-top:16px!important;padding:19px!important;border:1px solid rgba(190,235,135,.30);border-radius:23px;background:linear-gradient(150deg,rgba(13,27,19,.98),rgba(5,12,9,.98));box-shadow:0 18px 48px #0009,inset 0 1px 0 #ffffff12}
+.identity-card:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.24;background:radial-gradient(ellipse at 50% 0%,rgba(190,255,65,.26),transparent 55%),linear-gradient(135deg,transparent 48%,rgba(177,231,117,.06) 49%,transparent 50%)}
+.identity-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.identity-kicker,.role-overline{font-size:9px;font-weight:900;letter-spacing:2.1px;color:#b9e875}
+.round-pill{font-size:10px;font-weight:900;letter-spacing:1px;color:#d8e7d8;background:#ffffff0b;border:1px solid #ffffff1c;border-radius:999px;padding:7px 10px}
+.hint-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px 10px;margin-bottom:19px;border-radius:14px;background:linear-gradient(90deg,#baff3b12,#baff3b08);border:1px solid #baff3b2c;color:#eef7e9}
+.hint-label{font-size:11px;color:#a9b9ad;font-weight:700}.hint-strip strong{display:flex;align-items:center;gap:6px;font-size:15px}.hint-flag{font-size:20px}.hint-en{font-size:10px;color:#91a398}
+.secret-player-reveal{text-align:center;padding:4px 4px 8px}.secret-player-reveal .role-overline{display:block;margin-bottom:12px}
+.identity-photo{width:min(100%,250px);height:290px;object-fit:cover;object-position:center 18%;margin:0 auto 17px;border-radius:18px;border:1px solid #baff3b70;box-shadow:0 12px 35px #0009,0 0 24px #baff3b18}
+.photo-placeholder{width:min(100%,250px);height:210px;margin:0 auto 17px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#1b3022,#0b140e);border:1px solid #baff3b35;color:#baff3b}
+.photo-placeholder span{font-size:48px}.photo-placeholder small{font-size:9px;letter-spacing:2px;color:#a8b8aa}
+.secret-player-reveal h2{font-size:clamp(25px,7vw,34px);line-height:1.15;margin:0 0 9px;color:#f5fff1;letter-spacing:-.8px}.secret-player-reveal p{font-size:12px;color:#b8c9bb;margin:0}
+.secret-reminder{margin-top:18px;padding:11px;border-top:1px solid #ffffff15;color:#b9e875;font-size:11px;font-weight:700}
+.impostor-card{border-color:rgba(255,116,83,.38);background:linear-gradient(145deg,rgba(37,18,15,.98),rgba(13,9,8,.98))}
+.impostor-card:before{background:radial-gradient(ellipse at 50% 25%,rgba(255,75,55,.18),transparent 60%)}
+.impostor-card .identity-kicker{color:#ff9b83}
+.impostor-reveal{text-align:center;padding:10px 4px 14px}
+.impostor-emblem{width:86px;height:86px;margin:5px auto 15px;border-radius:26px;display:grid;place-items:center;font-size:42px;background:linear-gradient(145deg,#48251f,#1d100e);border:1px solid #ff876255;box-shadow:0 0 32px #ff56301c}
+.impostor-reveal .role-overline{color:#ff9b83}.impostor-reveal h2{font-size:clamp(27px,7vw,35px);margin:10px 0;color:#fff}.impostor-reveal h2 em{color:#ff927a;font-style:normal}
+.impostor-reveal p{max-width:300px;margin:0 auto;color:#cbbdb9;font-size:13px;line-height:1.7}
+.impostor-warning{margin:19px auto 0;padding:10px;border:1px solid #ff876233;border-radius:12px;color:#ffb3a1;background:#ff69420b;font-size:11px}
+@media(max-width:390px){.identity-card{padding:15px!important}.identity-photo{height:260px}}
