@@ -29,14 +29,15 @@ export default function Home(){const[nick,setNick]=useState("");const[code,setCo
 useEffect(()=>{
  const playerName=finalResult?.secret_player?.trim()||card?.player?.name?.trim();
  if(!playerName||(card?.is_impostor&&!finalResult)||(card?.player?.image_url&&!finalResult?.secret_player_image_url)){setCommonsPhoto("");return;}
+ const searchName=playerName;
  let cancelled=false;
  setCommonsPhoto("");
  async function findCommonsPhoto(){
   try{
-   const normalized=playerName.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+   const normalized=searchName.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
    const words=normalized.split(/\\s+/).filter(Boolean);
    const surname=words[words.length-1]||normalized;
-   const queries=[`"${playerName}"`,`${playerName} football`,surname+` footballer ${words[0]||""}`];
+   const queries=[`"${searchName}"`,`${searchName} football`,surname+` footballer ${words[0]||""}`];
    for(const query of queries){
     const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrnamespace:"6",gsrlimit:"15",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"800",format:"json",origin:"*"});
     const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString());
