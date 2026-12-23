@@ -28,8 +28,8 @@ function playerDisplayName(value?:string):string{
 export default function Home(){const[nick,setNick]=useState("");const[code,setCode]=useState("");const[room,setRoom]=useState<Room|null>(null);const[token,setToken]=useState("");const[card,setCard]=useState<Card|null>(null);const[word,setWord]=useState("");const[entries,setEntries]=useState<{nickname:string;word:string;lap:number}[]>([]);const[voteTarget,setVoteTarget]=useState("");const[voteDone,setVoteDone]=useState(false);const[impostorCaught,setImpostorCaught]=useState(false);const[guess,setGuess]=useState("");const[finalResult,setFinalResult]=useState<{correct?:boolean;secret_player:string;secret_player_image_url?:string;winner:string;impostor_nickname?:string}|null>(null);const[voteCount,setVoteCount]=useState(0);const[voteTotal,setVoteTotal]=useState(0);const[voteComplete,setVoteComplete]=useState(false);const[voteDetails,setVoteDetails]=useState<{voter:string;target:string}[]>([]);const[busy,setBusy]=useState(false);const[selectedCategories,setSelectedCategories]=useState<string[]>([]);const[msg,setMsg]=useState("친구들과 축구선수 추리 게임을 시작해 보세요.");const[commonsPhoto,setCommonsPhoto]=useState("");
 useEffect(()=>{const t=sessionStorage.getItem("fi-token"),c=sessionStorage.getItem("fi-room");if(t&&c){setToken(t);setCode(c);}},[]);
 useEffect(()=>{
- const playerName=card?.player?.name?.trim();
- if(!playerName||card?.is_impostor||card?.player?.image_url){setCommonsPhoto("");return;}
+ const playerName=finalResult?.secret_player?.trim()||card?.player?.name?.trim();
+ if(!playerName||(card?.is_impostor&&!finalResult)||(card?.player?.image_url&&!finalResult?.secret_player_image_url)){setCommonsPhoto("");return;}
  let cancelled=false;
  setCommonsPhoto("");
  async function findCommonsPhoto(){
@@ -49,7 +49,7 @@ useEffect(()=>{
  }
  findCommonsPhoto();
  return ()=>{cancelled=true;};
-},[card?.player?.name,card?.player?.image_url,card?.is_impostor]);
+},[card?.player?.name,card?.player?.image_url,card?.is_impostor,finalResult?.secret_player,finalResult?.secret_player_image_url]);
 
 async function leaveRoom(ask=true){if(ask&&!window.confirm("현재 방에서 나갈까요?"))return;setBusy(true);let serverError="";try{const{error}=await (db() as any).rpc("leave_game_room",{p_code:code,p_player_token:token});if(error)serverError=error.message||"서버에서 참가자 정보를 정리하지 못했습니다.";}catch(e){serverError=(e as any)?.message||"서버 연결 오류";}finally{sessionStorage.removeItem("fi-token");sessionStorage.removeItem("fi-room");setRoom(null);setToken("");setCard(null);setEntries([]);setVoteDone(false);setFinalResult(null);setCode("");setWord("");setGuess("");setVoteTarget("");setMsg("");setBusy(false);window.alert(serverError?"초기 화면으로 돌아갑니다.\n참고: 방 서버 정리 중 오류가 발생했습니다. "+serverError:"방에서 나왔습니다.");}}
 async function enter(join:boolean){if(!nick.trim()){setMsg("닉네임을 입력해 주세요.");return;}setBusy(true);try{const{data,error}=await (db() as any).rpc(join?"join_game_room":"create_game_room",join?{p_code:code.trim().toUpperCase(),p_nickname:nick.trim()}:{p_nickname:nick.trim(),p_max_players:10,p_impostor_count:1});if(error)throw error;const d=(Array.isArray(data)?data[0]:data) as Room;const c=d.code||d.room_code||code.trim().toUpperCase();const t=d.player_token||d.token||"";if(!c||!t)throw new Error("방 응답값을 확인할 수 없습니다.");setRoom(d);setCode(c);setToken(t);sessionStorage.setItem("fi-token",t);sessionStorage.setItem("fi-room",c);setMsg("방에 입장했어요! 초대 코드를 친구들에게 공유하세요.");}catch(e){setMsg(e instanceof Error?e.message:"오류가 발생했습니다.");}finally{setBusy(false);}}
@@ -203,7 +203,7 @@ return (
           <div className="player" style={{ padding: 18 }}>
             <h2>{finalResult.winner === "impostor" ? "🕵️ 임포스터 승리!" : "🏆 일반 참가자 승리!"}</h2>
             <p>임포스터: <b>{finalResult.impostor_nickname || "확인 불가"}</b></p>
-            {finalResult.secret_player_image_url && <img className="player-photo result-photo" src={finalResult.secret_player_image_url} alt={playerDisplayName(finalResult.secret_player)} loading="lazy" referrerPolicy="no-referrer" />}
+            {(finalResult.secret_player_image_url||commonsPhoto) && <img className="player-photo result-photo" src={finalResult.secret_player_image_url||commonsPhoto} alt={playerDisplayName(finalResult.secret_player)} loading="lazy" referrerPolicy="no-referrer" />}
             <p>정답 선수: {playerDisplayName(finalResult.secret_player)}</p>
             {room.is_host ? (
               <button onClick={() => void startRound()} disabled={busy}>⚽ 다음 라운드 시작</button>
