@@ -133,31 +133,40 @@ return (
         )}
 
         {card && (
-          <div className="player" style={{ marginTop: 16, padding: 18 }}>
-            <h3>ROUND {card.round_number || 1}</h3>
-            <div style={{ fontSize: 18, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
-              <span>🌍 공통 힌트</span>
-              <b style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <span>{nationalityDisplay(card.public_hint)[0]}</span>
-                <span>{nationalityDisplay(card.public_hint)[1]}</span>
-                <span style={{ opacity: .85 }}>/ {nationalityDisplay(card.public_hint)[2]}</span>
-              </b>
+          <div className={`player identity-card ${card.is_impostor ? "impostor-card" : "secret-player-card"}`}>
+            <div className="identity-topline">
+              <span className="identity-kicker">YOUR SECRET ROLE</span>
+              <span className="round-pill">ROUND {card.round_number || 1}</span>
+            </div>
+            <div className="hint-strip">
+              <span className="hint-label">🌍 공통 힌트</span>
+              <strong><span className="hint-flag">{nationalityDisplay(card.public_hint)[0]}</span>{nationalityDisplay(card.public_hint)[1]}</strong>
+              <span className="hint-en">{nationalityDisplay(card.public_hint)[2]}</span>
             </div>
             {card.is_impostor ? (
-              <>
-                <h2>🕵️ 당신은 임포스터!</h2>
-                <p>선수의 정체를 추리해서 들키지 마세요.</p>
-              </>
+              <div className="impostor-reveal">
+                <div className="impostor-emblem">🕵️</div>
+                <span className="role-overline">HIDDEN IDENTITY</span>
+                <h2>당신은 <em>임포스터</em>!</h2>
+                <p>다른 사람들의 단어를 잘 듣고 선수의 정체를 추리하세요.</p>
+                <div className="impostor-warning">선수 이름은 공개되지 않습니다.</div>
+              </div>
             ) : (
-              <>
-                {(card.player?.image_url||commonsPhoto) && <img className="player-photo" src={card.player?.image_url||commonsPhoto} alt={playerDisplayName(card.player?.name)} loading="lazy" referrerPolicy="no-referrer" />}
-                <h2>선수: {playerDisplayName(card.player?.name)}</h2>
+              <div className="secret-player-reveal">
+                <span className="role-overline">YOUR PLAYER</span>
+                {(card.player?.image_url||commonsPhoto) ? (
+                  <img className="player-photo identity-photo" src={card.player?.image_url||commonsPhoto} alt={playerDisplayName(card.player?.name)} loading="lazy" referrerPolicy="no-referrer" />
+                ) : (
+                  <div className="photo-placeholder"><span>⚽</span><small>PLAYER PROFILE</small></div>
+                )}
+                <h2>{playerDisplayName(card.player?.name)}</h2>
                 <p>{[
                   card.player?.nationality ? nationalityDisplay(card.player.nationality)[1] : null,
                   card.player?.position,
                   card.player?.current_club
                 ].filter(Boolean).join(" · ")}</p>
-              </>
+                <div className="secret-reminder">이 선수의 정체를 임포스터에게 들키지 마세요.</div>
+              </div>
             )}
           </div>
         )}
