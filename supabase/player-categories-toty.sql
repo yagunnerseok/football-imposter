@@ -71,7 +71,7 @@ with source_players(name,nationality,position) as (values
  ('Rúben Dias','Portugal','Defender'),
  ('Rodri','Spain','Midfielder'),
  ('Jeremie Frimpong','Netherlands','Defender'),
- ('Alisson Becker','Brazil','Goalkeeper'),
+ ('Alisson','Brazil','Goalkeeper'),
  ('Vini Jr.','Brazil','Forward'),
  ('Mohamed Salah','Egypt','Forward'),
  ('Cole Palmer','England','Midfielder'),
@@ -85,12 +85,11 @@ with source_players(name,nationality,position) as (values
  ('Pedri','Spain','Midfielder'),
  ('Nuno Mendes','Portugal','Defender'),
  ('Jules Koundé','France','Defender'),
- ('Gianluigi Donnarumma','Italy','Goalkeeper'),
  ('Raphinha','Brazil','Forward')
 )
 insert into public.players(name,nationality,position)
 select s.name,s.nationality,s.position
-from source_players s
+from (select distinct on (lower(name)) name,nationality,position from source_players order by lower(name)) s
 where not exists (select 1 from public.players p where lower(p.name)=lower(s.name));
 
 -- FIFA 20
@@ -147,7 +146,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fifa23','Kylian Mbappé','xi'),
  ('toty_fifa23','Erling Haaland','12th'),
  -- FC 24
- ('toty_fc24','Alisson Becker','xi'),
+ ('toty_fc24','Alisson','xi'),
  ('toty_fc24','Jeremie Frimpong','xi'),
  ('toty_fc24','Virgil van Dijk','xi'),
  ('toty_fc24','Rúben Dias','xi'),
