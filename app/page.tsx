@@ -26,29 +26,34 @@ function playerDisplayName(value?:string):string{
  return map[raw]||raw||"선수 정보 없음";
 }
 export default function Home(){const[nick,setNick]=useState("");const[code,setCode]=useState("");const[room,setRoom]=useState<Room|null>(null);const[token,setToken]=useState("");const[card,setCard]=useState<Card|null>(null);const[word,setWord]=useState("");const[entries,setEntries]=useState<{nickname:string;word:string;lap:number}[]>([]);const[voteTarget,setVoteTarget]=useState("");const[voteDone,setVoteDone]=useState(false);const[impostorCaught,setImpostorCaught]=useState(false);const[guess,setGuess]=useState("");const[finalResult,setFinalResult]=useState<{correct?:boolean;secret_player:string;secret_player_image_url?:string;winner:string;impostor_nickname?:string}|null>(null);const[voteCount,setVoteCount]=useState(0);const[voteTotal,setVoteTotal]=useState(0);const[voteComplete,setVoteComplete]=useState(false);const[voteDetails,setVoteDetails]=useState<{voter:string;target:string}[]>([]);const[busy,setBusy]=useState(false);const[selectedCategories,setSelectedCategories]=useState<string[]>([]);const[msg,setMsg]=useState("친구들과 축구선수 추리 게임을 시작해 보세요.");const[commonsPhoto,setCommonsPhoto]=useState("");
-useEffect(()=>{const t=sessionStorage.getItem("fi-token"),c=sessionStorage.getItem("fi-room");if(t&&c){setToken(t);setCode(c);}},[]);
 useEffect(()=>{
  const playerName=finalResult?.secret_player?.trim()||card?.player?.name?.trim();
  if(!playerName||(card?.is_impostor&&!finalResult)||(card?.player?.image_url&&!finalResult?.secret_player_image_url)){setCommonsPhoto("");return;}
- const searchName=playerName;
  let cancelled=false;
  setCommonsPhoto("");
  async function findCommonsPhoto(){
   try{
-   const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:'filetype:bitmap "'+playerName+'" footballer',gsrnamespace:"6",gsrlimit:"8",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"800",format:"json",origin:"*"});
-   const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString());
-   if(!response.ok)return;
-   const data=await response.json();
-   const pages=Object.values(data?.query?.pages||{}) as any[];
-   const normalized=searchName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-   const match=pages.find((page:any)=>{
-    const title=String(page.title||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-    return title.includes(normalized)&&page.imageinfo?.[0]?.thumburl&&page.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value;
-   });
-   if(!cancelled&&match)setCommonsPhoto(match.imageinfo[0].thumburl);
+   const normalized=playerName.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+   const words=normalized.split(/\\s+/).filter(Boolean);
+   const surname=words[words.length-1]||normalized;
+   const queries=[`"${playerName}"`,`${playerName} football`,surname+` footballer ${words[0]||""}`];
+   for(const query of queries){
+    const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrnamespace:"6",gsrlimit:"15",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"800",format:"json",origin:"*"});
+    const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString());
+    if(!response.ok)continue;
+    const data=await response.json();
+    const pages=Object.values(data?.query?.pages||{}) as any[];
+    const match=pages.find((page:any)=>{
+     const title=String(page.title||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+     const meta=page.imageinfo?.[0]?.extmetadata;
+     const license=String(meta?.LicenseShortName?.value||"").toLowerCase();
+     return title.includes(surname)&&page.imageinfo?.[0]?.thumburl&&license&&(/cc|public domain|pd-/.test(license));
+    });
+    if(match?.imageinfo?.[0]?.thumburl){if(!cancelled)setCommonsPhoto(match.imageinfo[0].thumburl);return;}
+   }
   }catch(e){if(!cancelled)setCommonsPhoto("");}
  }
- findCommonsPhoto();
+ void findCommonsPhoto();
  return ()=>{cancelled=true;};
 },[card?.player?.name,card?.player?.image_url,card?.is_impostor,finalResult?.secret_player,finalResult?.secret_player_image_url]);
 
