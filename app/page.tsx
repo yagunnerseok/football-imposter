@@ -230,15 +230,31 @@ return (
         )}
 
         {finalResult && (
-          <div className="player" style={{ padding: 18 }}>
-            <h2>{finalResult.winner === "impostor" ? "🕵️ 임포스터 승리!" : "🏆 일반 참가자 승리!"}</h2>
-            <p>임포스터: <b>{finalResult.impostor_nickname || "확인 불가"}</b></p>
-            {(finalResult.secret_player_image_url||commonsPhoto) && <img className="player-photo result-photo" src={finalResult.secret_player_image_url||commonsPhoto} alt={playerDisplayName(finalResult.secret_player)} loading="lazy" referrerPolicy="no-referrer" />}
-            <p>정답 선수: {playerDisplayName(finalResult.secret_player)}</p>
+          <div className={`player final-result-card ${finalResult.winner === "impostor" ? "impostor-winner" : "players-winner"}`}>
+            <div className="final-confetti" aria-hidden="true">✦　✧　⚽　✧　✦</div>
+            <span className="final-overline">FULL TIME · ROUND RESULT</span>
+            <div className="final-trophy">{finalResult.winner === "impostor" ? "🕵️" : "🏆"}</div>
+            <span className="final-status">{finalResult.winner === "impostor" ? "IMPOSTER TAKES THE WIN" : "TEAM PLAYERS TAKE THE WIN"}</span>
+            <h2>{finalResult.winner === "impostor" ? "임포스터 승리!" : "일반 참가자 승리!"}</h2>
+            <p className="final-subtitle">{finalResult.winner === "impostor" ? "완벽하게 정체를 숨기고 마지막까지 살아남았습니다." : "진짜 축구 지식으로 임포스터를 찾아냈습니다!"}</p>
+            <div className="final-player-panel">
+              <span className="final-section-label">THE SECRET PLAYER</span>
+              {(finalResult.secret_player_image_url||commonsPhoto) ? (
+                <img className="player-photo result-photo final-player-photo" src={finalResult.secret_player_image_url||commonsPhoto} alt={playerDisplayName(finalResult.secret_player)} loading="lazy" referrerPolicy="no-referrer" />
+              ) : (
+                <div className="final-photo-placeholder">⚽</div>
+              )}
+              <h3>{playerDisplayName(finalResult.secret_player)}</h3>
+              <span className="final-answer-caption">이번 라운드의 정답 선수</span>
+            </div>
+            <div className="final-impostor-line">
+              <span>🕵️ 임포스터</span>
+              <strong>{finalResult.impostor_nickname || "확인 불가"}</strong>
+            </div>
             {room.is_host ? (
-              <button onClick={() => void startRound()} disabled={busy}>⚽ 다음 라운드 시작</button>
+              <button className="final-next-button" onClick={() => void startRound()} disabled={busy}>⚽ 다음 라운드 시작</button>
             ) : (
-              <p>방장이 다음 라운드를 시작할 때까지 기다려 주세요.</p>
+              <p className="final-waiting">방장이 다음 라운드를 시작할 때까지 기다려 주세요.</p>
             )}
           </div>
         )}
