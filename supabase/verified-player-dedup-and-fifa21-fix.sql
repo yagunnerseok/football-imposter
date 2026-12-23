@@ -135,9 +135,39 @@ where category_key = 'toty_fifa21'
     select id from public.players where name = 'Lionel Messi' and nationality = 'Argentina'
   );
 
+-- Add two confirmed omissions from the official 2002 men's Ballon d'Or top 10:
+-- Yıldıray Baştürk (9th) and Alessandro Del Piero (10th).
+insert into public.players (name, nationality, position)
+select v.name, v.nationality, v.position
+from (values
+  ('Yıldıray Baştürk', 'Turkey', 'MF'),
+  ('Alessandro Del Piero', 'Italy', 'FW')
+) as v(name, nationality, position)
+where not exists (
+  select 1 from public.players p
+  where lower(p.name) = lower(v.name)
+    and p.nationality = v.nationality
+);
+
+insert into public.player_category_members (category_key, player_id, selection_type)
+select 'ballon_top10_2000', p.id, 'top10'
+from public.players p
+where (p.name = 'Yıldıray Baştürk' and p.nationality = 'Turkey')
+   or (p.name = 'Alessandro Del Piero' and p.nationality = 'Italy')
+on conflict (category_key, player_id) do nothing;
+
+insert into public.player_aliases (player_id, alias)
+select p.id, v.alias
+from (values
+  ('Yıldıray Baştürk', 'Turkey', 'Yildiray Basturk'),
+  ('Alessandro Del Piero', 'Italy', 'Del Piero')
+) as v(name, nationality, alias)
+join public.players p on p.name = v.name and p.nationality = v.nationality
+on conflict (player_id, alias) do nothing;
+
 commit;
 
--- Post-checks: expected 166 players; FIFA 21 should have 11 XI and zero 12th.
+-- Post-checks: expected 168 players after merging duplicates and adding two missing 2002 top-10 players; FIFA 21 should have 11 XI and zero 12th.
 select
   (select count(*) from public.players) as total_players_after_merge,
   (select count(*) from public.player_category_members where category_key = 'toty_fifa21' and selection_type = 'xi') as fifa21_xi_count,
