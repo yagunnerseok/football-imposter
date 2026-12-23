@@ -126,21 +126,9 @@ select keep_id, alias_name
 from _player_merge_map
 on conflict (player_id, alias) do nothing;
 
--- FIFA 21 official selection: Messi is in the Final XI; Cristiano Ronaldo is
--- the 12th player. Correct the two existing, reversed assignments.
-update public.player_category_members
-set selection_type = 'xi'
-where category_key = 'toty_fifa21'
-  and player_id = (
-    select id from public.players where name = 'Lionel Messi' and nationality = 'Argentina'
-  );
-
-update public.player_category_members
-set selection_type = '12th'
-where category_key = 'toty_fifa21'
-  and player_id = (
-    select id from public.players where name = 'Cristiano Ronaldo' and nationality = 'Portugal'
-  );
+-- FIFA 21 official selection: Cristiano Ronaldo is in the Final XI;
+-- Lionel Messi is the 12th player. The uploaded database already has this right.
+-- No changes to FIFA 21 category memberships are required.
 
 -- Add two confirmed omissions from the official 2002 men's Ballon d'Or top 10:
 -- Yıldıray Baştürk (9th) and Alessandro Del Piero (10th).
