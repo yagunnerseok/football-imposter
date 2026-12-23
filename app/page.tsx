@@ -39,9 +39,9 @@ useEffect(()=>{
    if(!response.ok)return;
    const data=await response.json();
    const pages=Object.values(data?.query?.pages||{}) as any[];
-   const normalized=playerName.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+   const normalized=playerName.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
    const match=pages.find((page:any)=>{
-    const title=String(page.title||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+    const title=String(page.title||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     return title.includes(normalized)&&page.imageinfo?.[0]?.thumburl&&page.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value;
    });
    if(!cancelled&&match)setCommonsPhoto(match.imageinfo[0].thumburl);
