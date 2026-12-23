@@ -181,12 +181,9 @@ on conflict (player_id, alias) do nothing;
 select
   p.name,
   p.nationality,
-  ka.korean_name,
-  exists (
-    select 1 from public.player_aliases pa
-    where pa.player_id = p.id
-      and pa.alias = ka.korean_name
-  ) as alias_inserted
+  string_agg(pa.alias, ' | ' order by pa.alias) as korean_aliases
 from public.players p
-join korean_aliases ka on ka.player_id = p.id
+join public.player_aliases pa on pa.player_id = p.id
+where pa.alias ~ '[가-힣]'
+group by p.id, p.name, p.nationality
 order by p.name;
