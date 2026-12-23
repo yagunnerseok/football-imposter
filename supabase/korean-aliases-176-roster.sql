@@ -143,7 +143,7 @@ with alias_map(names, aliases) as (
   (array['Ruud Gullit'], array['루드 굴리트','굴리트']),
   (array['Ruud van Nistelrooy'], array['뤼트 판 니스텔로이','반 니스텔루이','니스텔로이']),
   (array['Sadio Mane','Sadio Mané'], array['사디오 마네','마네']),
-  (array["Samuel Eto'o"], array['사무엘 에투','에투']),
+  (array['Samuel Eto''o'], array['사무엘 에투','에투']),
   (array['Sergio Aguero'], array['세르히오 아궤로','아궤로']),
   (array['Sergio Ramos'], array['세르히오 라모스','라모스']),
   (array['Son Heung-min'], array['손흥민','쏘니','흥민','SONNY']),
