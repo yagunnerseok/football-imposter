@@ -40,7 +40,7 @@ on conflict(category_key) do update set display_name=excluded.display_name, sort
 with source_players(name,nationality,position) as (values
  ('Lionel Messi','Argentina','Forward'),
  ('Virgil van Dijk','Netherlands','Defender'),
- ('Kylian Mbappé','France','Forward'),
+ ('Kylian Mbappe','France','Forward'),
  ('Kevin De Bruyne','Belgium','Midfielder'),
  ('Sadio Mané','Senegal','Forward'),
  ('N''Golo Kanté','France','Midfielder'),
@@ -103,7 +103,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fifa20','N''Golo Kanté','xi'),
  ('toty_fifa20','Frenkie de Jong','xi'),
  ('toty_fifa20','Lionel Messi','xi'),
- ('toty_fifa20','Kylian Mbappé','xi'),
+ ('toty_fifa20','Kylian Mbappe','xi'),
  ('toty_fifa20','Sadio Mané','xi'),
  ('toty_fifa20','Cristiano Ronaldo','12th'),
  -- FIFA 21
@@ -117,7 +117,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fifa21','Bruno Fernandes','xi'),
  ('toty_fifa21','Cristiano Ronaldo','xi'),
  ('toty_fifa21','Robert Lewandowski','xi'),
- ('toty_fifa21','Kylian Mbappé','xi'),
+ ('toty_fifa21','Kylian Mbappe','xi'),
  ('toty_fifa21','Lionel Messi','12th'),
  -- FIFA 22
  ('toty_fifa22','Gianluigi Donnarumma','xi'),
@@ -130,7 +130,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fifa22','Kevin De Bruyne','xi'),
  ('toty_fifa22','Lionel Messi','xi'),
  ('toty_fifa22','Robert Lewandowski','xi'),
- ('toty_fifa22','Kylian Mbappé','xi'),
+ ('toty_fifa22','Kylian Mbappe','xi'),
  ('toty_fifa22','Cristiano Ronaldo','12th'),
  -- FIFA 23
  ('toty_fifa23','Thibaut Courtois','xi'),
@@ -143,7 +143,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fifa23','Luka Modrić','xi'),
  ('toty_fifa23','Lionel Messi','xi'),
  ('toty_fifa23','Karim Benzema','xi'),
- ('toty_fifa23','Kylian Mbappé','xi'),
+ ('toty_fifa23','Kylian Mbappe','xi'),
  ('toty_fifa23','Erling Haaland','12th'),
  -- FC 24
  ('toty_fc24','Alisson','xi'),
@@ -154,7 +154,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fc24','Rodri','xi'),
  ('toty_fc24','Jude Bellingham','xi'),
  ('toty_fc24','Kevin De Bruyne','xi'),
- ('toty_fc24','Kylian Mbappé','xi'),
+ ('toty_fc24','Kylian Mbappe','xi'),
  ('toty_fc24','Erling Haaland','xi'),
  ('toty_fc24','Lionel Messi','xi'),
  ('toty_fc24','Cristiano Ronaldo','12th'),
@@ -168,7 +168,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fc25','Jude Bellingham','xi'),
  ('toty_fc25','Cole Palmer','xi'),
  ('toty_fc25','Mohamed Salah','xi'),
- ('toty_fc25','Kylian Mbappé','xi'),
+ ('toty_fc25','Kylian Mbappe','xi'),
  ('toty_fc25','Vini Jr.','xi'),
  ('toty_fc25','Cristiano Ronaldo','12th'),
  -- FC 26
@@ -182,7 +182,7 @@ with picks(category_key,name,selection_type) as (values
  ('toty_fc26','Pedri','xi'),
  ('toty_fc26','Ousmane Dembélé','xi'),
  ('toty_fc26','Erling Haaland','xi'),
- ('toty_fc26','Kylian Mbappé','xi'),
+ ('toty_fc26','Kylian Mbappe','xi'),
  ('toty_fc26','Raphinha','12th')
 )
 insert into public.player_category_members(category_key,player_id,selection_type)
