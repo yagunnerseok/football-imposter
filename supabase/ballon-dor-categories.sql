@@ -1,6 +1,10 @@
 -- Men's Ballon d'Or categories, 2000-2026 (2020 excluded; tied top-10 positions included)
 -- Idempotent migration. Run in Supabase SQL Editor after player-categories-toty.sql.
 
+alter table public.player_category_members drop constraint if exists player_category_members_selection_type_check;
+alter table public.player_category_members add constraint player_category_members_selection_type_check
+  check (selection_type in ('xi','12th','winner','top10'));
+
 insert into public.player_categories(category_key,display_name,sort_order) values
  ('ballon_winners_2000','발롱도르 수상자 (2000~2026)',10),
  ('ballon_top10_2000','발롱도르 TOP 10 (2000~2026)',11)
