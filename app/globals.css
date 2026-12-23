@@ -184,62 +184,52 @@ body::before{
 @media(max-width:390px){.final-result-card{padding:20px 14px!important}.final-player-photo{height:220px}}
 
 
-/* Cinematic football landing background */
-body:has(.hero)::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  background:
-    linear-gradient(90deg,rgba(3,8,18,.35),rgba(3,8,18,.72) 38%,rgba(3,8,18,.72) 62%,rgba(3,8,18,.35)),
-    linear-gradient(180deg,rgba(3,8,18,.15),rgba(3,8,18,.45)),
-    url('/football-imposter-bg.webp') center center / cover no-repeat;
-}
+/* Cinematic stadium-tunnel landing refresh */
 body:has(.hero){
-  background:#050b16;
+  position:relative;isolation:isolate;min-height:100vh;overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 50% 35%,rgba(25,74,125,.38),transparent 44%),
+    radial-gradient(ellipse at 50% 2%,rgba(68,103,153,.30),transparent 38%),
+    linear-gradient(180deg,#050b18 0%,#071326 45%,#030812 100%);
 }
-body:has(.hero) .shell{
-  width:min(100% - 40px,1120px);
-  max-width:1120px;
-  padding:34px 0 22px;
+body:has(.hero)::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(4,8,17,.18),rgba(4,8,17,.62) 34%,rgba(4,8,17,.62) 66%,rgba(4,8,17,.18)),
+    linear-gradient(180deg,transparent 0%,rgba(3,8,18,.12) 35%,rgba(3,8,18,.82) 100%),
+    radial-gradient(ellipse at 50% 44%,rgba(130,181,239,.23),transparent 32%),
+    repeating-linear-gradient(90deg,transparent 0 9.5%,rgba(255,255,255,.025) 9.7% 9.85%,transparent 10% 20%);
 }
-body:has(.hero) header{
-  justify-content:center;
-  text-align:left;
-  margin-bottom:18px;
-  filter:drop-shadow(0 3px 18px #000b);
+body:has(.hero)::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(72deg,transparent 0 12%,rgba(255,35,55,.12) 12.2%,transparent 13.2% 100%),
+    linear-gradient(108deg,transparent 0 86%,rgba(255,35,55,.12) 86.2%,transparent 87.2% 100%),
+    radial-gradient(ellipse at 50% 100%,rgba(24,65,105,.34),transparent 52%);
 }
-body:has(.hero) .hero{
-  text-align:center;
-  padding:24px 12px 26px;
-  text-shadow:0 3px 18px #000;
-}
-body:has(.hero) .hero h2{
-  font-size:clamp(28px,4vw,46px);
-}
-body:has(.hero) .hero p{
-  color:#d5dfeb;
-}
-body:has(.hero) .panel{
-  width:min(100%,520px);
-  margin:0 auto;
-  background:rgba(5,13,27,.88);
-  border:1px solid rgba(151,190,232,.28);
-  box-shadow:0 24px 80px #0009,0 0 45px #163e7055;
-  backdrop-filter:blur(8px);
-}
-body:has(.hero) footer{
-  color:#b2c0d2;
-}
+body:has(.hero) .shell{width:min(100% - 32px,760px);max-width:760px;padding:26px 0 30px}
+body:has(.hero) header{justify-content:center;gap:14px;margin-bottom:10px;filter:drop-shadow(0 4px 22px #000b)}
+body:has(.hero) .ball{width:48px;height:48px;border-radius:50%;border:1px solid #ffffff35;background:linear-gradient(145deg,#1b2d49,#081326);box-shadow:0 0 30px #5b91d633}
+body:has(.hero) header small{color:#c1d4ed;letter-spacing:2.4px}
+body:has(.hero) h1{font-size:clamp(24px,5vw,38px);letter-spacing:1px}
+body:has(.hero) h1 b{color:#ff3448;text-shadow:0 0 22px #ff263955}
+body:has(.hero) .hero{position:relative;text-align:center;margin:12px 0 18px;padding:24px 12px 25px;border:0;border-radius:0;background:transparent;box-shadow:none;text-shadow:0 3px 22px #000}
+body:has(.hero) .hero:before{opacity:.13}
+body:has(.hero) .tag{background:#ffffff0c;border:1px solid #ffffff28;color:#dce8f7}
+body:has(.hero) .hero h2{font-size:clamp(27px,5.5vw,43px);line-height:1.28;letter-spacing:-1.2px}
+body:has(.hero) .hero h2 em{color:#ff4657;font-style:normal}
+body:has(.hero) .hero p{color:#c5d2e2}
+body:has(.hero) .panel{width:min(100%,520px);margin:0 auto;padding:23px;background:linear-gradient(145deg,rgba(8,18,35,.91),rgba(4,10,22,.94));border:1px solid rgba(165,197,232,.28);border-radius:22px;box-shadow:0 24px 80px #000b,0 0 42px #163e7055;backdrop-filter:blur(12px)}
+body:has(.hero) .panel>button:not(.alt){background:linear-gradient(110deg,#b80f28,#f13a4d 58%,#c81732);color:white;box-shadow:0 9px 28px #d719373b,inset 0 1px 0 #ffffff55}
+body:has(.hero) .panel .alt{background:linear-gradient(135deg,#1b2d49,#101d32);border:1px solid #617b9c;color:#eef5ff}
+body:has(.hero) .panel input:not([type=checkbox]):not([type=radio]){background:rgba(3,9,19,.82);border-color:#435875;color:#f5f8ff}
+body:has(.hero) .panel input:focus{border-color:#ff5264;box-shadow:0 0 0 3px #ff344822}
+body:has(.hero) .or{color:#9eb1c9}
+body:has(.hero) .or:before,body:has(.hero) .or:after{background:linear-gradient(90deg,transparent,#536984)}
+body:has(.hero) footer{color:#9aabc1}
 @media(max-width:700px){
-  body:has(.hero)::before{
-    background:
-      linear-gradient(180deg,rgba(3,8,18,.35),rgba(3,8,18,.82) 55%,rgba(3,8,18,.94)),
-      url('/football-imposter-bg.webp') 52% center / cover no-repeat;
-  }
-  body:has(.hero) .shell{
-    width:min(100% - 28px,520px);
-    padding-top:24px;
-  }
-  body:has(.hero) .hero{padding:18px 2px 22px}
+ body:has(.hero) .shell{width:min(100% - 26px,520px);padding-top:20px}
+ body:has(.hero) header{justify-content:flex-start}
+ body:has(.hero) .hero{padding:18px 2px 20px;margin:8px 0 12px}
+ body:has(.hero) .panel{padding:20px 17px}
 }
