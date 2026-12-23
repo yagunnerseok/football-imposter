@@ -29,7 +29,7 @@ export default function Home(){const[nick,setNick]=useState("");const[code,setCo
 useEffect(()=>{
  const playerName=finalResult?.secret_player?.trim()||card?.player?.name?.trim();
  if(!playerName||(card?.is_impostor&&!finalResult)||(card?.player?.image_url&&!finalResult?.secret_player_image_url)){setCommonsPhoto("");return;}
- const searchName=playerName;
+ const searchName: string = String(playerName);
  let cancelled=false;
  setCommonsPhoto("");
  async function findCommonsPhoto(){
