@@ -250,7 +250,7 @@ return (
     )}
 
     <p className="status">{msg}</p>
-    <footer>BUILT FOR FOOTBALL FANS · 2026</footer>
+    <footer>BUILT FOR FOOTBALL FANS · 2026<br /><a href="https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_(L),_Lionel_Messi_(R)_–_Portugal_vs._Argentina,_9th_February_2011_(1).jpg" target="_blank" rel="noreferrer" style={{ color: "#819487", textDecoration: "underline", fontSize: 9 }}>Background photo: Fanny Schertzer · Wikimedia Commons · CC BY 3.0</a></footer>
   </main>
 );
 }
