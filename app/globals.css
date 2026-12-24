@@ -233,3 +233,56 @@ body:has(.hero) footer{color:#9aabc1}
  body:has(.hero) .hero{padding:18px 2px 20px;margin:8px 0 12px}
  body:has(.hero) .panel{padding:20px 17px}
 }
+
+
+/* Compact header during an active round */
+body:has(.panel.game-active) .hero{
+  display:none!important;
+}
+body:has(.panel.game-active) .shell{
+  padding-top:10px!important;
+}
+body:has(.panel.game-active) header{
+  justify-content:flex-start!important;
+  gap:9px!important;
+  margin:0 auto 10px!important;
+  padding:4px 2px 9px!important;
+}
+body:has(.panel.game-active) header .ball{
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  border-radius:11px!important;
+  font-size:18px!important;
+}
+body:has(.panel.game-active) header small{
+  display:none!important;
+}
+body:has(.panel.game-active) header h1{
+  margin:0!important;
+  font-size:17px!important;
+  line-height:1.15!important;
+  letter-spacing:.5px!important;
+}
+body:has(.panel.game-active) .panel.game-active{
+  margin-top:0!important;
+}
+@media(max-width:700px){
+  body:has(.panel.game-active) .shell{
+    width:min(100% - 26px,520px)!important;
+    padding-top:7px!important;
+  }
+  body:has(.panel.game-active) header{
+    margin-bottom:7px!important;
+    padding-bottom:7px!important;
+  }
+  body:has(.panel.game-active) header .ball{
+    width:30px!important;
+    height:30px!important;
+    min-width:30px!important;
+    font-size:16px!important;
+  }
+  body:has(.panel.game-active) header h1{
+    font-size:15px!important;
+  }
+}
