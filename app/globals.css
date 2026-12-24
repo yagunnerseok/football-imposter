@@ -286,3 +286,29 @@ body:has(.panel.game-active) .panel.game-active{
     font-size:15px!important;
   }
 }
+
+
+/* Preserve the complete generated player-card artwork without cropping */
+.player-photo,
+.identity-photo,
+.result-photo,
+.final-player-photo{
+  display:block;
+  width:min(100%,300px)!important;
+  height:auto!important;
+  max-height:390px;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+@media(max-width:390px){
+  .player-photo,
+  .identity-photo,
+  .result-photo,
+  .final-player-photo{
+    width:min(100%,280px)!important;
+    max-height:360px;
+  }
+}
