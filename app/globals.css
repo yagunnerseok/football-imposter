@@ -312,3 +312,27 @@ body:has(.panel.game-active) .panel.game-active{
     max-height:360px;
   }
 }
+
+
+/* FIX: preserve the complete collectible player-card artwork without cropping */
+.secret-player-reveal .identity-photo{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:min(72svh, 680px);
+  aspect-ratio:auto;
+  object-fit:contain;
+  object-position:center;
+  margin:0 auto 18px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  box-shadow:none;
+}
+.secret-player-reveal .photo-placeholder{
+  width:min(100%, 320px);
+  aspect-ratio:2 / 3;
+  height:auto;
+  margin:0 auto 18px;
+}
